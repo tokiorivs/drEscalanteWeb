@@ -43,18 +43,6 @@
     });
   });
 
-  const gal = $('#gal');
-  if (gal) {
-    let down = false, sx = 0, sl = 0, moved = 0;
-    gal.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = 0; sx = e.clientX; sl = gal.scrollLeft; });
-    window.addEventListener('pointermove', (e) => {
-      if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
-      if (moved > 5) { gal.classList.add('is-drag'); gal.scrollLeft = sl - dx; }
-    });
-    window.addEventListener('pointerup', () => { down = false; setTimeout(() => gal.classList.remove('is-drag'), 0); });
-    gal.addEventListener('click', (e) => { if (moved > 5) { e.stopPropagation(); e.preventDefault(); } }, true);
-  }
-
   const form = $('#form-cita');
   if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
