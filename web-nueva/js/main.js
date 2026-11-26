@@ -89,7 +89,6 @@
   ];
   const heroTabs = $$('[data-hero]');
   const wordEl = $('#hero-word-inner');
-  const heroImgs = $$('#hero-arch img');
   const heroLead = $('#hero-lead'), heroIdx = $('#hero-idx'), heroH1 = $('#hero-word');
   let heroCur = 0, heroTimer = null;
 
@@ -116,14 +115,19 @@
   const setHero = (i) => {
     if (i === heroCur) return;
     const prev = heroCur; heroCur = i; heroTexts(i);
-    if (!anim) { buildWord(heroData[i].w); heroImgs.forEach((im, k) => (im.style.opacity = k === i ? 1 : 0)); return; }
+    if (!anim) { buildWord(heroData[i].w); return; }
     gsap.to($$('.ch', wordEl), { yPercent: -115, duration: .45, stagger: .018, ease: 'power3.in',
       onComplete: () => { gsap.fromTo(buildWord(heroData[i].w), { yPercent: 115 }, { yPercent: 0, duration: .75, stagger: .03, ease: 'power3.out' }); } });
-    gsap.to(heroImgs[prev], { opacity: 0, duration: .9, ease: 'power2.inOut' });
-    gsap.fromTo(heroImgs[i], { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.out' });
     gsap.fromTo([heroLead, heroIdx], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: .3, ease: 'power3.out' });
   };
   heroTabs.forEach((b, i) => b.addEventListener('click', () => { clearInterval(heroTimer); setHero(i); }));
+  const heroLens = $('#hero-lens');
+  if (heroLens && matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', (e) => {
+      heroLens.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+      heroLens.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+    }, { passive: true });
+  }
   if (wordEl) { buildWord(heroData[0].w); document.fonts?.ready.then(fitWord); }
 
   const staticMode = () => {
@@ -189,7 +193,6 @@
     if (isHome) {
       gsap.to('#hero-arch', { yPercent: -8, scale: 1.05, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to('#hero-word', { yPercent: 28, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('#hero-card', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
     }
 
     const pin = $('#experto-pin'), track = $('#experto-track');
@@ -254,14 +257,12 @@
     const chars = $$('.ch', wordEl);
     gsap.set(chars, { yPercent: 115 });
     gsap.set('#hero-arch', { yPercent: 14, opacity: 0 });
-    gsap.set(['#hero-card', '#hero-aside', '.hero__tabs', '.header > *'], { opacity: 0 });
+    gsap.set(['#hero-aside', '.header > *'], { opacity: 0 });
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: startHeroAuto });
     tl.to('#preloader', { yPercent: -100, duration: 1, ease: 'power4.inOut' })
       .to(chars, { yPercent: 0, duration: 1.1, stagger: .045 }, '-=.35')
       .to('#hero-arch', { yPercent: 0, opacity: 1, duration: 1.4, ease: 'power4.out' }, '<.1')
-      .fromTo('#hero-card', { x: -50 }, { x: 0, opacity: 1, duration: 1 }, '-=.9')
-      .fromTo('#hero-aside', { y: 40 }, { y: 0, opacity: 1, duration: 1 }, '<.1')
-      .fromTo('.hero__tabs', { y: 30 }, { y: 0, opacity: 1, duration: .9 }, '-=.7')
+      .fromTo('#hero-aside', { y: 40 }, { y: 0, opacity: 1, duration: 1 }, '-=.8')
       .to('.header > *', { opacity: 1, duration: .8, stagger: .08 }, '-=.9')
       .set('#preloader', { display: 'none' });
   };
