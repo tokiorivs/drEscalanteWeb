@@ -201,7 +201,7 @@
     if (isHome) {
       gsap.to('#hero-arch', { yPercent: -8, scale: 1.05, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to('#hero-word', { yPercent: 28, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('#hero-card', { yPercent: -30, rotate: -8, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to('#hero-card', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
     }
 
     const pin = $('#experto-pin'), track = $('#experto-track');
@@ -271,7 +271,7 @@
     tl.to('#preloader', { yPercent: -100, duration: 1, ease: 'power4.inOut' })
       .to(chars, { yPercent: 0, duration: 1.1, stagger: .045 }, '-=.35')
       .to('#hero-arch', { yPercent: 0, opacity: 1, duration: 1.4, ease: 'power4.out' }, '<.1')
-      .fromTo('#hero-card', { x: -50, rotate: -12 }, { x: 0, rotate: -4, opacity: 1, duration: 1 }, '-=.9')
+      .fromTo('#hero-card', { x: -50 }, { x: 0, opacity: 1, duration: 1 }, '-=.9')
       .fromTo('#hero-aside', { y: 40 }, { y: 0, opacity: 1, duration: 1 }, '<.1')
       .fromTo('.hero__tabs', { y: 30 }, { y: 0, opacity: 1, duration: .9 }, '-=.7')
       .to('.header > *', { opacity: 1, duration: .8, stagger: .08 }, '-=.9')
