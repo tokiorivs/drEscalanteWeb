@@ -23,14 +23,25 @@
     b.append(f);
   });
 
-  const ytMain = $('#yt-main');
-  $$('.yt__thumb').forEach((t) => t.addEventListener('click', () => {
-    if (!ytMain) return;
-    ytMain.querySelector('iframe')?.remove();
-    ytMain.dataset.yt = t.dataset.yt;
-    ytMain.style.backgroundImage = `url(https://i.ytimg.com/vi/${t.dataset.yt}/hqdefault.jpg)`;
-    $$('.yt__thumb').forEach((x) => x.classList.toggle('is-on', x === t));
-  }));
+  const ytTiles = $$('.yt__tile');
+  const ytActivate = (t) => {
+    if (t.classList.contains('is-on')) return;
+    ytTiles.forEach((x) => { x.classList.toggle('is-on', x === t); x.querySelector('iframe')?.remove(); });
+  };
+  ytTiles.forEach((t) => {
+    t.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover) and (min-width: 901px)').matches) ytActivate(t); });
+    t.addEventListener('focus', () => ytActivate(t));
+    t.addEventListener('click', () => {
+      if (!t.classList.contains('is-on')) return ytActivate(t);
+      if (t.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${t.dataset.yt}?autoplay=1&rel=0`;
+      f.title = t.getAttribute('aria-label');
+      f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
+      f.allowFullscreen = true;
+      t.append(f);
+    });
+  });
 
   const gal = $('#gal');
   if (gal) {
