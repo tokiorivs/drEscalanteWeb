@@ -1,0 +1,11 @@
+# Copia espejo de la web actual (138 MB, se puede volver a descargar con wget)
+sitio/
+
+# Documentos del cliente con datos personales/bancarios (RUC, cuentas)
+Proforma-Dr-Escalante-Web.*
+Cuestionario-Cliente-Migracion-Web.md
+
+# Archivos locales del editor/sistema
+.claude/settings.local.json
+.DS_Store
+*.log
