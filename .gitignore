@@ -1,11 +1,63 @@
-# Copia espejo de la web actual (138 MB, se puede volver a descargar con wget)
+# ============================================================
+# Copias y descargas
+# ============================================================
+# Espejo de la web actual (138 MB). Se puede volver a bajar con wget
 sitio/
 
-# Documentos del cliente con datos personales/bancarios (RUC, cuentas)
+# ============================================================
+# Documentos del cliente con datos personales/bancarios
+# ============================================================
 Proforma-Dr-Escalante-Web.*
 Cuestionario-Cliente-Migracion-Web.md
 
-# Archivos locales del editor/sistema
+# ============================================================
+# Secretos y credenciales (nunca deben subirse)
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+secrets.*
+credentials.*
+
+# ============================================================
+# Dependencias, builds y caché
+# ============================================================
+node_modules/
+dist/
+build/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ============================================================
+# Editor / sistema / logs / temporales
+# ============================================================
 .claude/settings.local.json
+.vscode/
+.idea/
+*.swp
+*~
 .DS_Store
+Thumbs.db
 *.log
+npm-debug.log*
+tmp/
+temp/
+*.tmp
+
+# Comprimidos y originales pesados
+*.zip
+*.rar
+*.7z
+*.psd
+*.ai
+*.mp4
+*.mov
