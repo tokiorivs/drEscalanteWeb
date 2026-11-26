@@ -92,6 +92,9 @@ body::after {
 .header > * { pointer-events: auto; }
 .header.on-dark { color: #fff; }
 .header__logo { justify-self: start; }
+.header__logo .logo--on-dark { display: none; }
+.header.on-dark .header__logo .logo--on-light { display: none; }
+.header.on-dark .header__logo .logo--on-dark { display: block; }
 .header__logo img { height: 40px; width: auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .18)); }
 .header__label { font-size: .72rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; overflow: hidden; height: 1.4em; }
 .header__label span { display: block; }
