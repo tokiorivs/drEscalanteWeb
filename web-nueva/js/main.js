@@ -79,7 +79,7 @@
   ];
   const heroTabs = $$('[data-hero]');
   const wordEl = $('#hero-word-inner');
-  const heroLead = $('#hero-lead'), heroIdx = $('#hero-idx'), heroH1 = $('#hero-word');
+  const heroH1 = $('#hero-word');
   let heroCur = 0, heroTimer = null;
 
   const buildWord = (t) => {
@@ -98,9 +98,6 @@
   const heroTexts = (i) => {
     const d = heroData[i];
     heroTabs.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', String(k === i)); });
-    heroH1.setAttribute('aria-label', `Urólogo en Arequipa y Lima: ${d.aria}`);
-    if (heroIdx) heroIdx.textContent = d.n;
-    if (heroLead) heroLead.textContent = d.p;
   };
   const setHero = (i) => {
     if (i === heroCur) return;
@@ -108,7 +105,6 @@
     if (!anim) { buildWord(heroData[i].w); return; }
     gsap.to($$('.ch', wordEl), { yPercent: -115, duration: .45, stagger: .018, ease: 'power3.in',
       onComplete: () => { gsap.fromTo(buildWord(heroData[i].w), { yPercent: 115 }, { yPercent: 0, duration: .75, stagger: .03, ease: 'power3.out' }); } });
-    gsap.fromTo([heroLead, heroIdx], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: .3, ease: 'power3.out' });
   };
   heroTabs.forEach((b, i) => b.addEventListener('click', () => { clearInterval(heroTimer); setHero(i); }));
   const heroLens = $('#hero-lens');

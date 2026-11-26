@@ -24,7 +24,7 @@
 
   <header class="header" id="header">
     <a class="header__logo" href="index.html" aria-label="Dr. Alejandro Escalante, urólogo — inicio"><img src="img/logo-pildora-blanca.webp" alt="Dr. Alejandro Escalante Urólogo" width="180" height="40"></a>
-    <div class="header__label" aria-hidden="true"><span id="hdr-label">Inicio</span></div>
+    <div class="header__label" aria-hidden="true"><span id="hdr-label"></span></div>
     <div class="header__right">
       <a class="btn header__cta" href="https://wa.me/51947782542?text=Hola%20Dr.%20Escalante%2C%20quisiera%20reservar%20una%20cita" target="_blank" rel="noopener">Reservar cita</a>
       <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
@@ -67,8 +67,9 @@
 
   <main id="contenido">
 
-    <section class="hero" id="inicio" data-label="Inicio" data-theme="light">
-      <h1 class="hero__word display" id="hero-word" aria-label="Urólogo en Arequipa y Lima: cirugía laparoscópica"><span class="clip" id="hero-word-inner" aria-hidden="true">Laparoscopia</span></h1>
+    <section class="hero" id="inicio" data-label="" data-theme="light">
+      <div class="hero__word display" id="hero-word" aria-hidden="true"><span class="clip" id="hero-word-inner" aria-hidden="true">Laparoscopia</span></div>
+      <h1 class="hero__title">Urólogo experto en <em>laparoscopia, cirugía compleja y endourología</em><span class="hero__loc">Arequipa · Lima</span></h1>
 
       <div class="hero__arch" id="hero-arch">
         <img class="hero__photo" src="img/dr-lentes.webp" alt="Dr. Alejandro Escalante, urólogo, con lentes de protección" width="1640" height="1498" fetchpriority="high">
@@ -80,16 +81,7 @@
       </div>
 
       <div class="hero__aside" id="hero-aside">
-        <span class="idx"><span id="hero-idx">01</span> <small>/ 03</small></span>
-        <p id="hero-lead">Una cámara especializada permite operar con mayor exactitud, menor sangrado y una cicatriz más pequeña. Menos dolor, menos días en clínica.</p>
         <a class="btn btn--dark" href="https://wa.me/51947782542?text=Hola%20Dr.%20Escalante%2C%20quisiera%20reservar%20una%20cita" target="_blank" rel="noopener">Reservar cita</a>
-      </div>
-
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker__track">
-          <span>Arequipa</span><span>Lima</span><span>Cusco</span><span>Juliaca</span><span>Cirugía láser</span><span>Laparoscopia</span><span>Endourología</span><span>Alta complejidad</span>
-          <span>Arequipa</span><span>Lima</span><span>Cusco</span><span>Juliaca</span><span>Cirugía láser</span><span>Laparoscopia</span><span>Endourología</span><span>Alta complejidad</span>
-        </div>
       </div>
     </section>
 
@@ -99,15 +91,9 @@
         <div class="experto__track" id="experto-track">
           <div class="xintro">
             <span class="label" style="color:var(--c-accent)">Altamente capacitado</span>
-            <h2 class="display sec__title" style="font-size:clamp(2.4rem,5vw,4.6rem);margin-top:12px">Experto en cirugía <em>mínimamente invasiva</em></h2>
+            <h2 class="display sec__title" style="font-size:clamp(2.4rem,5vw,4.6rem);margin-top:12px">Urólogo experto en <em>laparoscopia, cirugía compleja y endourología</em></h2>
             <p>Tecnología avanzada y técnica depurada: una experiencia más corta, más segura y con recuperación más rápida. Sigue desplazándote.</p>
           </div>
-          <article class="xcard">
-            <div class="xcard__frame"><img src="img/laser-equipos.webp" alt="Equipos de cirugía láser" width="700" height="700"></div>
-            <h3>Cirugía láser</h3>
-            <p>Holmium · Thulium pulsado<br>MiPThuLEP · MiLEP · HoLEP · ThuLEP</p>
-            <a class="more" href="endourologia.html">Leer más</a>
-          </article>
           <article class="xcard">
             <div class="xcard__frame"><img src="img/laparoscopia.webp" alt="Cirugía laparoscópica" width="700" height="700"></div>
             <h3>Cirugía laparoscópica</h3>
@@ -116,9 +102,15 @@
           </article>
           <article class="xcard">
             <div class="xcard__frame"><img src="img/alta-complejidad.webp" alt="Cirugía de alta complejidad" width="900" height="512"></div>
-            <h3>Alta complejidad</h3>
+            <h3>Cirugía compleja</h3>
             <p>Técnicas combinadas<br>Casos urológicos complejos</p>
             <a class="more" href="cirugia-compleja.html">Leer más</a>
+          </article>
+          <article class="xcard">
+            <div class="xcard__frame"><img src="img/laser-equipos.webp" alt="Endourología y cirugía láser" width="700" height="700"></div>
+            <h3>Endourología</h3>
+            <p>Láser Holmium · Thulium pulsado<br>HoLEP · ThuLEP · Cálculos renales</p>
+            <a class="more" href="endourologia.html">Leer más</a>
           </article>
           <div class="xend">
             <p class="display">Operar mejor<br>para recuperarte antes</p>
