@@ -56,6 +56,15 @@
     </div>
   </nav>
 
+  <div class="lenszoom" id="lenszoom" role="dialog" aria-modal="true" aria-label="Video ampliado" aria-hidden="true">
+    <div class="lenszoom__stage">
+      <video src="video/lentes-reflejo.mp4" muted loop playsinline preload="none"></video>
+      <div class="lenszoom__shade"></div>
+    </div>
+    <button class="lenszoom__close" type="button" aria-label="Cerrar video"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="lenszoom__hint" aria-hidden="true"><span>Desliza</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
   <main id="contenido">
 
     <section class="hero" id="inicio" data-label="Inicio" data-theme="light">
@@ -67,6 +76,7 @@
           <video src="video/lentes-reflejo.mp4" autoplay muted loop playsinline preload="auto"></video>
           <i class="hero__sheen"></i>
         </div>
+        <button class="hero__zoom-btn" id="hero-zoom-btn" type="button" aria-label="Ampliar el video de los lentes"></button>
       </div>
 
       <div class="hero__aside" id="hero-aside">
@@ -195,30 +205,6 @@
       </div>
     </section>
 
-    <section class="sec contacto" id="contacto" data-label="Contacto" data-theme="dark">
-      <span class="label sec__kicker">Separa una cita</span>
-      <h2 class="display sec__title" data-split>Hablemos de tu <em>salud urológica</em></h2>
-      <div class="contacto__grid">
-        <div>
-          <div class="sedes">
-            <div class="sede" data-reveal><b>01</b><strong>Arequipa · Urosur</strong><span>Urb. La Esperanza E-6, J.L. Bustamante y Rivero</span></div>
-            <div class="sede" data-reveal><b>02</b><strong>Lima</strong><span>Av. Arequipa 1801 · Lince</span></div>
-          </div>
-          <a class="phone" href="tel:+51947782542" data-reveal>+51 947 782 542</a>
-        </div>
-        <form class="form" id="form-cita" data-reveal novalidate>
-          <h3>Solicita tu cita</h3>
-          <p>Te responderemos por WhatsApp lo antes posible.</p>
-          <div class="field"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" autocomplete="name" required></div>
-          <div class="field"><label for="tel">Teléfono / WhatsApp</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></div>
-          <div class="field"><label for="sede">Sede</label><select id="sede" name="sede"><option>Arequipa</option><option>Lima</option><option>Cusco</option><option>Juliaca</option></select></div>
-          <div class="field"><label for="motivo">Motivo de la consulta</label><textarea id="motivo" name="motivo" placeholder="Cuéntanos brevemente qué necesitas"></textarea></div>
-          <button class="btn btn--wa" type="submit">Enviar por WhatsApp</button>
-          <small>Tus datos solo se usan para coordinar tu cita.</small>
-        </form>
-      </div>
-    </section>
-
     <section class="sec sec--sand stats" id="cifras" data-label="Cifras" data-theme="light" aria-label="Cifras">
       <div class="stats__grid">
         <div class="stat"><b><span data-count="15">15</span><i>+</i></b><span>Años de experiencia</span></div>
@@ -228,27 +214,16 @@
       </div>
     </section>
 
-    <section class="sec sec--sand-50" id="noticias" data-label="Noticias" data-theme="light">
-      <div class="news__head">
-        <div>
-          <span class="label sec__kicker">Noticias y novedades</span>
-          <h2 class="display sec__title" data-split>Para estar <em>mejor informado</em></h2>
+    <section class="news" id="noticias" data-label="Noticias" data-theme="light">
+      <div class="news__stage" id="news-stage">
+        <div class="news__head" id="news-head">
+          <div>
+            <span class="label news__kicker">Noticias y novedades</span>
+            <h2 class="display news__title" data-split>Para estar <em>mejor informado</em></h2>
+          </div>
+          <a class="btn" href="blog.html">Ver todo el blog</a>
         </div>
-        <a class="btn btn--dark" href="blog.html">Ver todo el blog</a>
-      </div>
-      <div class="polas">
-        <a class="pola" href="blog.html" data-pola>
-          <div class="pola__img"><img src="img/noticia-cia.webp" alt="CIA Urology 2025" loading="lazy" width="900" height="471"></div>
-          <small>Congresos</small><h3>CIA Urology 2025: un congreso de vanguardia que impulsa la urología en Sudamérica</h3>
-        </a>
-        <a class="pola" href="blog.html" data-pola>
-          <div class="pola__img"><img src="img/noticia-prostata.webp" alt="" loading="lazy" width="900" height="471"></div>
-          <small>Próstata</small><h3>Arequipa: la mayoría de casos de cáncer de próstata son detectados en etapa avanzada</h3>
-        </a>
-        <a class="pola" href="blog.html" data-pola>
-          <div class="pola__img"><img src="img/noticia-milep.webp" alt="" loading="lazy" width="900" height="375"></div>
-          <small>Cirugía láser</small><h3>Cirugía MILEP: beneficios, diferencias con HoLEP y resultados prometedores</h3>
-        </a>
+        <div class="news__list" id="news-list"></div>
       </div>
     </section>
   </main>
@@ -294,6 +269,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/noticias.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
