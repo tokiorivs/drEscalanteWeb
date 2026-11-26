@@ -12,11 +12,6 @@
   let menuOpen = false;
   let sectionDark = false;
 
-  /* ============================================================
-     1) Funciones que NO dependen de GSAP
-     ============================================================ */
-
-  // Videos de YouTube: el iframe se carga solo al hacer clic
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.vframe[data-yt]');
     if (!b || b.querySelector('iframe')) return;
@@ -28,7 +23,6 @@
     b.append(f);
   });
 
-  // Casos clínicos: miniaturas → video principal
   const ytMain = $('#yt-main');
   $$('.yt__thumb').forEach((t) => t.addEventListener('click', () => {
     if (!ytMain) return;
@@ -38,7 +32,6 @@
     $$('.yt__thumb').forEach((x) => x.classList.toggle('is-on', x === t));
   }));
 
-  // Galería: arrastrar con el mouse
   const gal = $('#gal');
   if (gal) {
     let down = false, sx = 0, sl = 0, moved = 0;
@@ -51,7 +44,6 @@
     gal.addEventListener('click', (e) => { if (moved > 5) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
-  // Formulario → WhatsApp
   const form = $('#form-cita');
   if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -62,7 +54,6 @@
     window.open(`https://wa.me/51947782542?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   });
 
-  // Menú pantalla completa
   const menu = $('#menu'), burger = $('#burger');
   const applyHeaderTheme = () => header.classList.toggle('on-dark', menuOpen || sectionDark);
   const toggleMenu = (force) => {
@@ -88,7 +79,6 @@
   burger.addEventListener('click', () => toggleMenu());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) toggleMenu(false); });
 
-  // Contadores y datos del hero (versión sin animación)
   const fmt = new Intl.NumberFormat('es-PE');
   const heroData = [
     { w: 'Laparoscopia', aria: 'cirugía laparoscópica', n: '01',
@@ -137,9 +127,6 @@
   heroTabs.forEach((b, i) => b.addEventListener('click', () => { clearInterval(heroTimer); setHero(i); }));
   if (wordEl) { buildWord(heroData[0].w); document.fonts?.ready.then(fitWord); }
 
-  /* ============================================================
-     2) Sin GSAP o movimiento reducido: todo estático y visible
-     ============================================================ */
   const staticMode = () => {
     root.classList.add('no-anim');
     body.classList.remove('is-loading');
@@ -150,9 +137,6 @@
   };
   if (!anim) { staticMode(); return; }
 
-  /* ============================================================
-     3) Animaciones (GSAP + ScrollTrigger + Lenis)
-     ============================================================ */
   gsap.registerPlugin(ScrollTrigger);
   if (window.Lenis) {
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
@@ -161,7 +145,6 @@
     gsap.ticker.lagSmoothing(0);
   }
 
-  // Dividir títulos en palabras con máscara
   const splitWords = (el) => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const texts = [];
     while (walker.nextNode()) texts.push(walker.currentNode);
@@ -178,25 +161,23 @@
   };
 
   const setupScrollAnims = () => {
-    // Títulos
+
     $$('[data-split]').forEach((el) => {
       const words = splitWords(el);
       gsap.from(words, { yPercent: 115, duration: 1, stagger: .06, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
-    // Elementos genéricos
+
     $$('[data-reveal]').forEach((el) => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
-    // Polaroids
+
     const polas = $$('[data-pola]');
     if (polas.length) gsap.from(polas, { y: 120, opacity: 0, rotate: (i) => [-8, 6, -5][i % 3], duration: 1.2, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: polas[0], start: 'top 88%', once: true } });
 
-    // Contadores
     $$('[data-count]').forEach((el) => {
       const end = +el.dataset.count, o = { v: 0 }; el.textContent = '0';
       ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(o, { v: end, duration: 2.2, ease: 'power3.out', onUpdate: () => (el.textContent = fmt.format(Math.round(o.v))) }) });
     });
     $$('.stat').forEach((s, i) => gsap.from(s, { y: 40, opacity: 0, duration: .9, delay: i * .1, ease: 'power3.out', scrollTrigger: { trigger: '.stats__grid', start: 'top 85%', once: true } }));
 
-    // Frase gigante: fondo que cambia con el scroll + palabras
     const q = $('#testimonios');
     if (q) {
       gsap.timeline({ scrollTrigger: { trigger: q, start: 'top bottom', end: 'bottom top', scrub: true } })
@@ -204,17 +185,14 @@
         .to(q, { backgroundColor: '#060f20', ease: 'none', duration: 1 });
     }
 
-    // Footer
     gsap.fromTo('#footer-big', { yPercent: 45 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
-    // Hero: parallax al salir
     if (isHome) {
       gsap.to('#hero-arch', { yPercent: -8, scale: 1.05, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to('#hero-word', { yPercent: 28, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to('#hero-card', { yPercent: -30, rotate: -8, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
     }
 
-    // Experto en: scroll horizontal fijado
     const pin = $('#experto-pin'), track = $('#experto-track');
     if (pin && track) {
       const ruler = $('#ruler');
@@ -233,7 +211,6 @@
       });
     }
 
-    // Etiqueta y tema del header según la sección
     const label = $('#hdr-label');
     const setSection = (sec) => {
       sectionDark = sec.dataset.theme === 'dark'; applyHeaderTheme();
@@ -244,7 +221,6 @@
     $$('[data-label]').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 45px', end: 'bottom 45px', onToggle: (s) => s.isActive && setSection(sec) }));
   };
 
-  // Testimonios escritos: rotación
   const qItems = $$('.qitem'), qDots = $$('#quote-nav button');
   let qCur = 0, qTimer = null, qWords = new Map();
   qItems.forEach((it, i) => { const h = $('h2', it); qWords.set(i, splitWords(h)); if (i) gsap.set(it, { opacity: 0 }); });
@@ -265,10 +241,8 @@
   if (quoteSec) ScrollTrigger.create({ trigger: quoteSec, start: 'top 60%', end: 'bottom 40%',
     onToggle: (s) => { clearInterval(qTimer); if (s.isActive) qTimer = setInterval(() => showQuote((qCur + 1) % qItems.length), 8000); } });
 
-  // Hero automático
   const startHeroAuto = () => { heroTimer = setInterval(() => setHero((heroCur + 1) % heroData.length), 8000); };
 
-  /* ---------- Entrada (preloader + hero) ---------- */
   const runIntro = () => {
     body.classList.remove('is-loading');
     setupScrollAnims();
@@ -304,6 +278,5 @@
     Promise.all([counter, Promise.race([Promise.all([loaded, fontsReady]), safety])]).then(runIntro);
   }
 
-  // Resize
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fitWord(); ScrollTrigger.refresh(); }, 200); });
 })();
