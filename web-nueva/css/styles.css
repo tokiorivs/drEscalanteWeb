@@ -163,10 +163,10 @@ body::after {
 @keyframes tick { to { transform: translateX(-50%); } }
 
 @media (max-width: 900px) {
-  .hero__arch { height: 62svh; bottom: 0; }
+  .hero__arch { height: 62svh; bottom: 118px; }
   .hero__word { top: 34%; }
   .hero__aside { display: none; }
-  .hero__title { left: 0; right: 0; width: auto; top: 84px; bottom: auto; text-align: center; font-size: 1.05rem; padding: 0 var(--pad); }
+  .hero__title { left: 0; right: 0; width: auto; top: auto; bottom: 26px; text-align: center; font-size: 1.05rem; padding: 0 76px 0 var(--pad); }
   .hero__loc { display: none; }
 }
 
