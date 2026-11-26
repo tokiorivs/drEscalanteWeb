@@ -288,8 +288,12 @@
       const ruler = $('#ruler');
       const buildRuler = () => {
         if (!ruler) return; ruler.textContent = '';
-        const seq = [10, 20, 30, 40, 50, 40, 30, 20, 10], step = 300, n = Math.ceil(track.scrollWidth / step);
-        for (let k = 0; k < n; k++) { const b = document.createElement('b'); b.textContent = seq[k % seq.length]; b.style.left = (k * step + 150) + 'px'; ruler.append(b); }
+        const caps = ['Tamaño normal', 'Crecimiento moderado', 'Próstata grande', 'HoLEP · ThuLEP', 'Sin límite de tamaño', 'Alta complejidad'], step = 300, n = Math.ceil(track.scrollWidth / step);
+        for (let k = 0; k < n; k++) {
+          const b = document.createElement('b');
+          b.innerHTML = `<span class="rn">${(k + 1) * 30}<small>g</small></span>` + (caps[k] ? `<span class="rc">${caps[k]}</span>` : '');
+          b.style.left = (k * step + 150) + 'px'; ruler.append(b);
+        }
       };
       const mm = gsap.matchMedia();
       mm.add('(min-width: 901px)', () => {
@@ -316,8 +320,8 @@
             if (self.isActive) { sectionDark = d; applyHeaderTheme(); }
           } } });
         items.forEach((el, i) => tl.fromTo(el,
-          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: () => innerHeight, rotation: rot[i % 5] * 2.5 },
-          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: 0, rotation: rot[i % 5], duration: .26, ease: 'power2.out' }, .08 + i * .24));
+          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: () => (i === 0 ? innerHeight * .42 : innerHeight), rotation: rot[i % 5] * (i === 0 ? 1.4 : 2.5) },
+          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: 0, rotation: rot[i % 5], duration: i === 0 ? .2 : .26, ease: 'power2.out' }, i === 0 ? 0 : .08 + i * .24));
         tl.fromTo(news, { backgroundColor: bg }, { backgroundColor: '#060f20', duration: .6 }, .06)
           .fromTo(head, { color: '#1f4682' }, { color: '#eaf2fb', duration: .6 }, .06);
       });
