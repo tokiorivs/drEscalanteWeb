@@ -309,7 +309,7 @@
     if (news && items.length) {
       const nmm = gsap.matchMedia();
       nmm.add('(min-width: 901px)', () => {
-        const rot = [-2.2, 1.4, -1], bg = getComputedStyle(news).backgroundColor;
+        const rot = [-1.8, 1.4, -0.7, 1.1, -0.9], offx = [-18, 15, 0, 10, -7], bg = getComputedStyle(news).backgroundColor;
         const head = $('#news-head');
         let dark = false;
         const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: news, start: 'top top', end: 'bottom bottom', scrub: .9, invalidateOnRefresh: true,
@@ -320,13 +320,13 @@
             if (self.isActive) { sectionDark = d; applyHeaderTheme(); }
           } } });
         items.forEach((el, i) => tl.fromTo(el,
-          { y: () => innerHeight, rotation: -2 * rot[i % 3] },
-          { y: 0, rotation: rot[i % 3], duration: .26, ease: 'power2.out' }, .08 + i * .24));
+          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: () => innerHeight, rotation: rot[i % 5] * 2.5 },
+          { xPercent: -50, yPercent: -50, x: offx[i % 5], y: 0, rotation: rot[i % 5], duration: .26, ease: 'power2.out' }, .08 + i * .24));
         tl.fromTo(news, { backgroundColor: bg }, { backgroundColor: '#060f20', duration: .6 }, .06)
           .fromTo(head, { color: '#1f4682' }, { color: '#eaf2fb', duration: .6 }, .06);
       });
       nmm.add('(max-width: 900px)', () => {
-        items.forEach((el, i) => gsap.from(el, { y: 70, opacity: 0, rotate: [-6, 5, -4][i % 3], duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+        items.forEach((el, i) => gsap.from(el, { y: 70, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
       });
     }
 
