@@ -215,15 +215,19 @@ body::after {
 .vcard:hover .play { transform: scale(1.12); }
 .vframe .play svg { width: 26px; margin-left: 4px; }
 .vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; }
-.mosaic { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(14px, 2vw, 30px); row-gap: clamp(28px, 5vw, 70px); align-items: start; }
+.mosaic { display: flex; flex-direction: column; gap: 1.5vw; margin: 0 calc(var(--pad) * -1); overflow-x: clip; }
+.mosaic__row { display: flex; gap: 1.5vw; will-change: transform; }
+.mosaic__row.row-1 { align-items: flex-end; }
+.mosaic__row.row-2 { align-items: flex-start; justify-content: flex-end; }
+.mosaic__item { flex: none; }
+.row-1 .mosaic__item:nth-child(1) { width: 30.5vw; } .row-1 .mosaic__item:nth-child(2) { width: 44vw; } .row-1 .mosaic__item:nth-child(3) { width: 33vw; }
+.row-2 .mosaic__item:nth-child(1) { width: 33vw; } .row-2 .mosaic__item:nth-child(2) { width: 30.5vw; } .row-2 .mosaic__item:nth-child(3) { width: 44vw; }
+@media (max-width: 800px) { .mosaic { gap: 3vw; } .mosaic__row { gap: 3vw; } .row-1 .mosaic__item:nth-child(n), .row-2 .mosaic__item:nth-child(n) { width: 62vw; } }
 .mosaic__item .vframe { aspect-ratio: 16 / 9; border-radius: 4px; box-shadow: none; filter: grayscale(.85) contrast(1.05); transition: filter .6s var(--ease), transform .6s var(--ease); }
 .mosaic__item:hover .vframe { filter: none; transform: scale(1.03); }
 .mosaic__item figcaption { padding-top: 12px; }
 .mosaic__item figcaption strong { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .mosaic__item figcaption span { display: block; margin-top: 3px; font-size: .8rem; color: var(--c-muted-on-light); }
-.m1 { grid-column: 1 / span 3; margin-top: 6vw; } .m2 { grid-column: 4 / span 5; } .m3 { grid-column: 9 / span 4; margin-top: 12vw; }
-.m4 { grid-column: 1 / span 4; } .m5 { grid-column: 5 / span 5; margin-top: 7vw; } .m6 { grid-column: 10 / span 3; margin-top: 2vw; }
-@media (max-width: 800px) { .mosaic { grid-template-columns: 1fr 1fr; } .mosaic__item { grid-column: auto !important; margin-top: 0 !important; } .mosaic__item:nth-child(even) { margin-top: 36px !important; } }
 .vcard figcaption { padding-top: 16px; }
 .vcard figcaption strong { display: block; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .vcard figcaption span { display: block; margin-top: 4px; font-size: .82rem; color: var(--c-muted-on-light); }

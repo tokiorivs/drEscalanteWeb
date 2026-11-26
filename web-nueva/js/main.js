@@ -275,6 +275,11 @@
         .to(q, { backgroundColor: '#060f20', ease: 'none', duration: 1 });
     }
 
+    if ($('#mosaic')) {
+      const mt = { trigger: '#mosaic', start: 'top bottom', end: 'bottom top', scrub: .8 };
+      gsap.fromTo('.mosaic__row.row-1', { xPercent: 4.6 }, { xPercent: -4.6, ease: 'none', scrollTrigger: mt });
+      gsap.fromTo('.mosaic__row.row-2', { xPercent: -4.6 }, { xPercent: 4.6, ease: 'none', scrollTrigger: mt });
+    }
     gsap.fromTo('#footer-big', { yPercent: 45 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
     if (isHome) {
