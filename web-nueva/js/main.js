@@ -340,6 +340,27 @@
     $$('[data-label]').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 45px', end: 'bottom 45px', onToggle: (s) => s.isActive && setSection(sec) }));
   };
 
+  /* Carrusel de testimonios (móvil): gira solo, se pausa al tocar, al reproducir o fuera de pantalla */
+  (() => {
+    const m = $('#mosaic'); if (!m || !('IntersectionObserver' in window)) return;
+    const mq = matchMedia('(max-width: 800px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = null, visible = false, hold = false, resume = null;
+    const items = () => $$('.mosaic__item', m);
+    const next = () => {
+      const its = items(); if (!mq.matches || !visible || hold || !its.length || m.querySelector('iframe')) return;
+      if (m.scrollLeft + m.clientWidth >= m.scrollWidth - 6) { m.scrollTo({ left: 0, behavior: 'smooth' }); return; }
+      const mid = m.scrollLeft + m.clientWidth / 2;
+      let cur = 0; its.forEach((it, i) => { if (it.offsetLeft + it.offsetWidth / 2 <= mid + 4) cur = i; });
+      const t = its[(cur + 1) % its.length];
+      m.scrollTo({ left: t.offsetLeft - (m.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    const start = () => { clearInterval(timer); if (!still.matches) timer = setInterval(next, 3800); };
+    const pause = () => { hold = true; clearTimeout(resume); resume = setTimeout(() => { hold = false; }, 6000); };
+    ['touchstart', 'pointerdown', 'wheel'].forEach((ev) => m.addEventListener(ev, pause, { passive: true }));
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: .4 }).observe(m);
+    start();
+  })();
+
   const qItems = $$('.qitem'), qDots = $$('#quote-nav button');
   let qCur = 0, qTimer = null, qWords = new Map();
   qItems.forEach((it, i) => { const h = $('h2', it); qWords.set(i, splitWords(h)); if (i) gsap.set(it, { opacity: 0 }); });
