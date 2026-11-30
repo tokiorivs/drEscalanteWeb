@@ -131,8 +131,8 @@
         return [lerp(P[i - 1][0], P[i][0], t), lerp(P[i - 1][1], P[i][1], t)];
       } };
     };
-    const build = () => {
-      const r = heroLens.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const build = (r) => {
+      const vw = innerWidth, vh = innerHeight;
       const lens = pathSampler(LENS.map(([x, y]) => [r.left + x / 100 * r.width, r.top + y / 100 * r.height]), true);
       const border = pathSampler([[0, vh / 2], [0, 0], [vw, 0], [vw, vh], [0, vh], [0, vh / 2]], false);
       const P = border.total, corners = [vh / 2, vh / 2 + vw, vh / 2 + vw + vh, vh / 2 + vw + vh + vw].map((d) => d / P);
@@ -142,11 +142,14 @@
       st.origin = `${cx}px ${cy}px`;
       st.s0 = Math.max(r.width / vw, r.height / vh) * 1.25;
     };
+    /* fase final: se atraviesa el lente — la forma del lente crece hasta salir de la pantalla y el video queda a pantalla completa, por delante del rostro */
     const paint = (p) => {
-      st.p = p;
-      stage.style.clipPath = p >= .999 ? 'none' : 'polygon(' + st.pairs.map(([a, b]) => `${lerp(a[0], b[0], p).toFixed(1)}px ${lerp(a[1], b[1], p).toFixed(1)}px`).join(',') + ')';
-      zvid.style.transformOrigin = st.origin;
-      zvid.style.transform = `scale(${lerp(st.s0, 1, p).toFixed(4)})`;
+      st.p = p; const B = st.B; if (!B) return;
+      if (p >= .999) { stage.style.clipPath = 'none'; zvid.style.transformOrigin = '50% 50%'; zvid.style.transform = 'none'; return; }
+      const K = Math.exp(Math.log(B.Kf) * p);
+      stage.style.clipPath = 'polygon(' + B.vpts.map(([px, py]) => `${(B.ox + (px - B.ox) * K).toFixed(1)}px ${(B.oy + (py - B.oy) * K).toFixed(1)}px`).join(',') + ')';
+      zvid.style.transformOrigin = `${B.vw / 2}px ${B.vh / 2}px`;
+      zvid.style.transform = `scale(${lerp(B.s0S, 1, p).toFixed(4)})`;
     };
     const stopKeys = (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'End', 'Home'].includes(e.key)) { e.preventDefault(); if (e.key !== 'ArrowUp' && e.key !== 'PageUp') close(); } if (e.key === 'Escape') close(); };
     const onWheel = (e) => {
@@ -178,27 +181,60 @@
       removeEventListener('touchmove', onTouchMove, true);
       removeEventListener('resize', close);
     };
+    const arch = $('#hero-arch');
+    let face = null;
     const open = () => {
       if (st.open) return; st.open = true;
-      build(); paint(0);
+      const ar = arch.getBoundingClientRect(), lr = heroLens.getBoundingClientRect();
+      const vw = innerWidth, vh = innerHeight;
+      const cx = lr.left + lr.width / 2, cy = lr.top + lr.height / 2;
+      const S = Math.min(Math.max(vw * .8 / lr.width, 1.6), 10);
+      /* copia fiel del retrato que "viaja hacia adelante" antes de abrir el video */
+      face = document.createElement('div'); face.className = 'lenszoom__face';
+      const clone = arch.cloneNode(true);
+      clone.removeAttribute('id'); $$('[id]', clone).forEach((n) => n.removeAttribute('id')); $('button', clone)?.remove();
+      Object.assign(clone.style, { position: 'fixed', left: ar.left + 'px', top: ar.top + 'px', width: ar.width + 'px', height: ar.height + 'px', bottom: 'auto', transform: 'none', aspectRatio: 'auto' });
+      const cv = $('video', clone); try { cv.currentTime = lensVid?.currentTime || 0; } catch (_) {}
+      face.append(clone); zoomEl.insertBefore(face, stage);
+      arch.style.visibility = 'hidden';
       try { zvid.currentTime = lensVid?.currentTime || 0; } catch (_) {}
       zvid.play().catch(() => {});
       zoomEl.classList.add('is-open'); zoomEl.setAttribute('aria-hidden', 'false');
       lock();
       st.tween?.kill();
-      const o = { p: 0 };
-      st.tween = gsap.to(o, { p: 1, duration: reduce ? 0 : 1.5, ease: 'power2.inOut', onUpdate: () => paint(o.p),
-        onComplete: () => { paint(1); zoomEl.classList.add('is-ui'); closeBtn.focus({ preventScroll: true }); } });
-      if (reduce) { paint(1); zoomEl.classList.add('is-ui'); }
+      /* el video vive dentro del lente y lo sigue mientras el rostro se acerca: siempre por delante de la foto */
+      const lensPts = LENS.map(([px, py]) => [lr.left + px / 100 * lr.width, lr.top + py / 100 * lr.height]);
+      const s0 = Math.max(lr.width / vw, lr.height / vh) * 1.25;
+      {
+        const tx0 = vw / 2 - cx, ty0 = vh / 2 - cy, H = lr.height * S, oy = vh / 2 - H / 2 + .08 * H;
+        st.B = { vpts: lensPts.map(([px, py]) => [cx + (px - cx) * S + tx0, cy + (py - cy) * S + ty0]), ox: vw / 2, oy, vw, vh, s0S: s0 * S,
+          Kf: Math.max(oy / (.08 * H), (vh - oy) / (.22 * H), 2.5) * 1.2 };
+      }
+      /* el rostro se acerca y la foto se disuelve en el video, que aparece a pantalla completa */
+      const o = { p: 0 }, DIVE = 1.25;
+      stage.style.clipPath = 'none'; stage.style.opacity = '0';
+      zvid.style.transformOrigin = '50% 50%'; zvid.style.transform = 'scale(1.12)';
+      gsap.set(clone, { transformOrigin: `${cx - ar.left}px ${cy - ar.top}px`, x: 0, y: 0, scale: 1 });
+      const tl = gsap.timeline({ paused: true,
+        onComplete: () => { zoomEl.classList.add('is-ui'); closeBtn.focus({ preventScroll: true }); },
+        onReverseComplete: () => {
+          zoomEl.classList.remove('is-open'); zoomEl.setAttribute('aria-hidden', 'true'); zvid.pause(); unlock();
+          stage.style.opacity = ''; zvid.style.transform = '';
+          arch.style.visibility = ''; face?.remove(); face = null; zoomBtn.focus({ preventScroll: true });
+        } });
+      tl.fromTo(face, { backgroundColor: 'rgba(236,228,217,0)' }, { backgroundColor: 'rgb(236,228,217)', duration: .35, ease: 'none' }, 0)
+        .fromTo(clone, { x: 0, y: 0, scale: 1 }, { x: vw / 2 - cx, y: vh / 2 - cy, scale: S, duration: DIVE, ease: 'power3.in' }, 0)
+        .to(stage, { opacity: 1, duration: 1.1, ease: 'power1.inOut' }, DIVE * .55)
+        .to(zvid, { scale: 1, duration: 1.6, ease: 'power2.out' }, DIVE * .55)
+        .to(o, { p: 1, duration: 1.1, ease: 'none', onUpdate: () => { st.p = o.p; } }, DIVE * .55);
+      st.tween = tl;
+      if (reduce) { tl.progress(1); } else { tl.timeScale(1).play(); }
     };
     function close() {
       if (!st.open) return;
       st.open = false; zoomEl.classList.remove('is-ui');
-      st.tween?.kill();
-      const o = { p: st.p };
-      st.tween = gsap.to(o, { p: 0, duration: reduce ? 0 : 1.1, ease: 'power2.inOut', onUpdate: () => paint(o.p),
-        onComplete: () => { zoomEl.classList.remove('is-open'); zoomEl.setAttribute('aria-hidden', 'true'); zvid.pause(); unlock(); zoomBtn.focus({ preventScroll: true }); } });
-      if (reduce) { zoomEl.classList.remove('is-open'); zoomEl.setAttribute('aria-hidden', 'true'); zvid.pause(); unlock(); }
+      const tl = st.tween; if (!tl) return;
+      tl.timeScale(reduce ? 1000 : 1.4).reverse();
     }
     zoomBtn.addEventListener('click', open);
     zoomEl.addEventListener('click', () => { if (st.open && st.p > .95) close(); });
@@ -216,13 +252,56 @@
       </div>`).join('');
   }
 
+  const blogList = $('#blog-list');
+  if (blogList && window.NOTICIAS) {
+    blogList.innerHTML = window.NOTICIAS.map((n) => `
+      <div class="blog__item">
+        <a class="pola" href="${window.notaUrl(n)}">
+          <div class="pola__img"><img src="${n.img}" alt="${n.alt || ''}" loading="lazy" width="${n.w}" height="${n.h}"></div>
+          <small>${n.categoria}</small><h3>${n.titulo}</h3>
+        </a>
+      </div>`).join('');
+  }
+
+  /* Noticias: carrusel infinito (deriva solo, se acelera con el scroll, se arrastra) */
+  (() => {
+    const sec = $('#novedades'), rail = $('#nws-rail'), track = $('#nws-track'); if (!sec || !rail || !track) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) { sec.classList.add('is-static'); return; }
+    track.insertAdjacentHTML('beforeend', track.innerHTML);
+    $$('.nws__f', track).forEach((a, i, all) => { if (i >= all.length / 2) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; } });
+    let x = 0, vel = 0, drag = false, moved = 0, lastX = 0, lastY = scrollY, visible = false, hover = false, last = performance.now(), setW = 0;
+    const measure = () => { setW = track.scrollWidth / 2; };
+    measure(); addEventListener('resize', measure); addEventListener('load', measure);
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) sec.classList.add('is-in'); }, { threshold: .15 }).observe(sec);
+    rail.addEventListener('pointerenter', () => { hover = true; }); rail.addEventListener('pointerleave', () => { hover = false; });
+    rail.addEventListener('pointerdown', (e) => { drag = true; moved = 0; lastX = e.clientX; vel = 0; rail.classList.add('is-drag'); });
+    addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); x += dx; vel = dx; });
+    const end = () => { drag = false; rail.classList.remove('is-drag'); };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    rail.addEventListener('click', (e) => { if (moved > 6) e.preventDefault(); }, true);
+    const tick = (now) => {
+      const dt = Math.min(48, now - last) / 16.67; last = now;
+      const sy = scrollY, dy = sy - lastY; lastY = sy;
+      if (visible) {
+        if (!drag) { vel *= Math.pow(.94, dt); x += (hover ? -.25 : -.7) * dt + vel * dt; x -= dy * .45; }
+        if (setW) x = ((x % setW) - setW) % setW;
+        track.style.transform = `translate3d(${x}px,0,0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   const staticMode = () => {
     root.classList.add('no-anim');
     body.classList.remove('is-loading');
     $$('[data-count]').forEach((c) => (c.textContent = fmt.format(+c.dataset.count)));
     const items = $$('.qitem'), dots = $$('#quote-nav button');
     const show = (i) => { items.forEach((it, k) => it.classList.toggle('is-on', k === i)); dots.forEach((d, k) => d.classList.toggle('is-on', k === i)); };
-    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
+    let cur = 0; const go = (i) => { cur = (i + items.length) % items.length; show(cur); };
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    $('#quote-prev')?.addEventListener('click', () => go(cur - 1)); $('#quote-next')?.addEventListener('click', () => go(cur + 1));
   };
   if (!anim) { staticMode(); return; }
 
@@ -288,11 +367,11 @@
       const ruler = $('#ruler');
       const buildRuler = () => {
         if (!ruler) return; ruler.textContent = '';
-        const caps = ['Tamaño normal', 'Crecimiento moderado', 'Próstata grande', 'HoLEP · ThuLEP', 'Sin límite de tamaño', 'Alta complejidad'], step = 300, n = Math.ceil(track.scrollWidth / step);
+        const caps = ['Tamaño normal', 'Crecimiento moderado', 'Próstata grande', 'HoLEP · ThuLEP', 'Sin límite de tamaño', 'Alta complejidad'], step = 210, n = Math.ceil(track.scrollWidth / step);
         for (let k = 0; k < n; k++) {
           const b = document.createElement('b');
           b.innerHTML = `<span class="rn">${(k + 1) * 30}<small>g</small></span>` + (caps[k] ? `<span class="rc">${caps[k]}</span>` : '');
-          b.style.left = (k * step + 150) + 'px'; ruler.append(b);
+          b.style.left = (k * step + 105) + 'px'; ruler.append(b);
         }
       };
       const mm = gsap.matchMedia();
@@ -354,6 +433,18 @@
       const t = its[(cur + 1) % its.length];
       m.scrollTo({ left: t.offsetLeft - (m.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
     };
+    const step = (d) => {
+      const its = items(); if (!its.length) return;
+      const mid = m.scrollLeft + m.clientWidth / 2, max = m.scrollWidth - m.clientWidth;
+      let cur = 0, best = 1e9; its.forEach((it, i) => { const dist = Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid); if (dist < best) { best = dist; cur = i; } });
+      let left;
+      if (d > 0 && (cur === its.length - 1 || m.scrollLeft >= max - 6)) left = 0;
+      else if (d < 0 && cur === 0) left = max;
+      else { const t = its[cur + d]; left = Math.min(max, Math.max(0, t.offsetLeft - (m.clientWidth - t.offsetWidth) / 2)); }
+      m.scrollTo({ left, behavior: 'smooth' });
+      pause();
+    };
+    $('#mosaic-prev')?.addEventListener('click', () => step(-1)); $('#mosaic-next')?.addEventListener('click', () => step(1));
     const start = () => { clearInterval(timer); if (!still.matches) timer = setInterval(next, 3800); };
     const pause = () => { hold = true; clearTimeout(resume); resume = setTimeout(() => { hold = false; }, 6000); };
     ['touchstart', 'pointerdown', 'wheel'].forEach((ev) => m.addEventListener(ev, pause, { passive: true }));
@@ -376,10 +467,14 @@
     gsap.to(qWords.get(i), { yPercent: 0, duration: .9, stagger: .05, delay: .6, ease: 'power4.out' });
     gsap.fromTo($$('p, cite', inn), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .1, delay: .9, ease: 'power3.out' });
   };
-  qDots.forEach((d, i) => d.addEventListener('click', () => { clearInterval(qTimer); showQuote(i); }));
   const quoteSec = $('#testimonios');
-  if (quoteSec) ScrollTrigger.create({ trigger: quoteSec, start: 'top 60%', end: 'bottom 40%',
-    onToggle: (s) => { clearInterval(qTimer); if (s.isActive) qTimer = setInterval(() => showQuote((qCur + 1) % qItems.length), 8000); } });
+  let qActive = false;
+  const qAuto = () => { clearInterval(qTimer); if (qActive) qTimer = setInterval(() => showQuote((qCur + 1) % qItems.length), 8000); };
+  const qGo = (i) => { showQuote((i + qItems.length) % qItems.length); qAuto(); };
+  qDots.forEach((d, i) => d.addEventListener('click', () => qGo(i)));
+  $('#quote-prev')?.addEventListener('click', () => qGo(qCur - 1));
+  $('#quote-next')?.addEventListener('click', () => qGo(qCur + 1));
+  if (quoteSec) ScrollTrigger.create({ trigger: quoteSec, start: 'top 60%', end: 'bottom 40%', onToggle: (s) => { qActive = s.isActive; qAuto(); } });
 
   const startHeroAuto = () => { heroTimer = setInterval(() => setHero((heroCur + 1) % heroData.length), 8000); };
 
@@ -388,8 +483,8 @@
     setupScrollAnims();
     ScrollTrigger.refresh();
     if (!isHome) {
-      const words = splitWords($('.page-hero h1') || document.body);
-      gsap.from(words, { yPercent: 115, duration: 1.1, stagger: .05, ease: 'power4.out', delay: .1 });
+      const words = splitWords($('.page-hero h1, .tr-hero h1, .post-hero h1') || document.body);
+      gsap.from(words, { yPercent: 115, duration: .6, stagger: .025, ease: 'power3.out', delay: 0 });
       return;
     }
     const chars = $$('.ch', wordEl);
@@ -416,5 +511,6 @@
     Promise.all([counter, Promise.race([Promise.all([loaded, fontsReady]), safety])]).then(runIntro);
   }
 
+  addEventListener('load', () => ScrollTrigger.refresh());
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fitWord(); ScrollTrigger.refresh(); }, 200); });
 })();
